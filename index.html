@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Settlement Form</title>
+    <link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SolaimanLipi', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .company-info {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .company-info .company-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .company-info .company-address {
+            font-size: 14px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-top: 15px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            padding-top: 15px;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .batch-btn {
+            position: absolute;
+            top: 20px;
+            right: 150px;
+            background: #ffc107;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .batch-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'SolaimanLipi', Arial, sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input[readonly] {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item:hover {
+            background: #e9ecef;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .calculation-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .calculation-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .calculation-row:last-child {
+            border-bottom: none;
+        }
+
+        .final-amount {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .final-amount h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .final-amount .amount {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .final-amount .words {
+            font-size: 18px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .approval-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .approval-box {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .approval-box .signature-line {
+            border-top: 2px solid #333;
+            margin-top: 50px;
+            padding-top: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'SolaimanLipi', Arial, sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .batch-section {
+            display: none;
+        }
+
+        .batch-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .batch-table th,
+        .batch-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .batch-table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .batch-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .batch-table tr:hover {
+            background: #e9ecef;
+        }
+
+        .declaration-box {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #333;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .signature-box {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .signature-inner {
+            display: inline-block;
+            border: 2px solid #333;
+            padding: 40px 80px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .settings-btn, .batch-btn, .action-buttons {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid,
+            .checkbox-grid,
+            .approval-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .settings-btn,
+            .batch-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 10px 5px;
+                display: inline-block;
+            }
+        }
+
+        #printableArea {
+            display: none;
+        }
+
+        .service-benefit-info {
+            font-size: 12px;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        /* PDF Specific Styles - Enhanced Readability */
+        .pdf-content {
+            font-family: 'SolaimanLipi', Arial, sans-serif;
+            padding: 0.4in;
+            background: white;
+            font-size: 13pt;
+            line-height: 1.5;
+            color: #000;
+        }
+
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #000;
+        }
+
+        .pdf-header .company-name {
+            font-size: 16pt;
+            font-weight: bold;
+            margin: 5px 0;
+            color: #000;
+        }
+
+        .pdf-header .company-address {
+            font-size: 12pt;
+            margin: 5px 0 12px 0;
+            color: #000;
+        }
+
+        .pdf-header h1 {
+            font-size: 18pt;
+            margin: 12px 0 8px 0;
+            padding-top: 12px;
+            border-top: 2px solid #000;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .pdf-table td,
+        .pdf-table th {
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 13pt;
+            color: #000;
+            line-height: 1.4;
+        }
+
+        .pdf-table th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .pdf-table td {
+            vertical-align: top;
+        }
+
+        .pdf-section-title {
+            background-color: #e0e0e0;
+            padding: 8px;
+            font-weight: bold;
+            font-size: 14pt;
+            margin-top: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #000;
+            color: #000;
+        }
+
+        .pdf-final-amount {
+            background-color: #e8f5e9;
+            border: 2px solid #000;
+            padding: 15px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .pdf-final-amount h2 {
+            font-size: 15pt;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .pdf-final-amount .amount {
+            font-size: 24pt;
+            font-weight: bold;
+            margin: 8px 0;
+            color: #000;
+        }
+
+        .pdf-final-amount .words {
+            font-size: 13pt;
+            font-style: italic;
+            color: #000;
+        }
+
+        .pdf-approval-table {
+            width: 100%;
+            margin-top: 18px;
+            border-collapse: collapse;
+        }
+
+        .pdf-approval-table td {
+            text-align: center;
+            padding: 8px;
+            width: 25%;
+            font-size: 13pt;
+            color: #000;
+        }
+
+        .pdf-signature-line {
+            border-top: 2px solid #000;
+            margin-top: 50px;
+            padding-top: 5px;
+            font-size: 12pt;
+            color: #000;
+        }
+
+        .pdf-declaration {
+            text-align: center;
+            padding: 12px;
+            border: 2px solid #000;
+            margin: 15px 0;
+            font-size: 13pt;
+            line-height: 1.5;
+            color: #000;
+        }
+
+        .pdf-worker-signature {
+            text-align: center;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .pdf-signature-box {
+            display: inline-block;
+            border: 2px solid #000;
+            padding: 35px 70px;
+            font-size: 13pt;
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Enhanced text visibility */
+        .pdf-content strong {
+            font-weight: bold;
+            color: #000;
+        }
+
+        .pdf-content br {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="settings-btn" onclick="openSettings()">⚙️ সেটিংস</button>
+            <button class="batch-btn" onclick="toggleBatchMode()">📊 ব্যাচ মোড</button>
+            <div id="companyLogo"></div>
+            <div class="company-info">
+                <div class="company-name" id="companyName">কোম্পানির নাম</div>
+                <div class="company-address" id="companyAddress">কোম্পানির ঠিকানা</div>
+            </div>
+            <h1>Final Settlement Form</h1>
+        </div>
+
+        <!-- Single Entry Mode -->
+        <div id="singleEntryMode">
+            <div class="form-container">
+                <!-- Employee Information -->
+                <div class="section">
+                    <div class="section-title">শ্রমিকের তথ্য (Employee Information)</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>নাম (Name) *</label>
+                            <input type="text" id="empName" placeholder="কর্মচারীর নাম লিখুন">
+                        </div>
+                        <div class="form-group">
+                            <label>কার্ড নং (Card No) *</label>
+                            <input type="text" id="cardNo" placeholder="কার্ড নম্বর লিখুন">
+                        </div>
+                        <div class="form-group">
+                            <label>পদবী (Designation) *</label>
+                            <select id="designation">
+                                <option value="">নির্���াচন করুন</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>সেকশন (Section) *</label>
+                            <select id="section">
+                                <option value="">নির্বাচন করুন</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>লাইন (Line) *</label>
+                            <select id="line">
+                                <option value="">নির্বাচন করুন</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Separation Type -->
+                <div class="section">
+                    <div class="section-title">চাকুরী অবসানের কারণ (Separation Type)</div>
+                    <div class="checkbox-grid">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep1" name="separation" value="1" onchange="handleSeparationType(this)">
+                            <label for="sep1">১. অব্যাহতি/ Resignation</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep2" name="separation" value="2" onchange="handleSeparationType(this)">
+                            <label for="sep2">২. বরখাস্ত/ Dismissal</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep3" name="separation" value="3" onchange="handleSeparationType(this)">
+                            <label for="sep3">৩. অপসারণ/ Removal</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep4" name="separation" value="4" onchange="handleSeparationType(this)">
+                            <label for="sep4">৪. অবসান/ Termination</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep5" name="separation" value="5" onchange="handleSeparationType(this)">
+                            <label for="sep5">৫. ছাঁটাই/ Retrenchment</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep6" name="separation" value="6" onchange="handleSeparationType(this)">
+                            <label for="sep6">৬. ডিসচার্জ/ Discharge</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep7" name="separation" value="7" onchange="handleSeparationType(this)">
+                            <label for="sep7">৭. মৃত্যু জনিত সুবিধা/ Death Benefit</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep8" name="separation" value="8" onchange="handleSeparationType(this)">
+                            <label for="sep8">৮. অবসর/ Retirement</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sep9" name="separation" value="9" onchange="handleSeparationType(this)">
+                            <label for="sep9">৯. নোটিশ ব্যতিরেকে অবহারি/ Left without Notice</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Salary & Service Info -->
+                <div class="section">
+                    <div class="section-title">বেতন ও চাকুরীর তথ্য (Salary & Service Information)</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>সর্বশেষ মাসিক মোট মজুরি *</label>
+                            <input type="number" id="grossSalary" placeholder="মোট মজুরি" oninput="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>সর্বশেষ মাসিক মূল মজুরি (Auto)</label>
+                            <input type="number" id="basicSalary" readonly placeholder="স্বয়ংক্রিয়ভাবে গণনা হবে">
+                        </div>
+                        <div class="form-group">
+                            <label>চাকুরিতে যোগদানের তারিখ (দিন/মাস/বছর) *</label>
+                            <input type="date" id="joiningDate" onchange="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>চাকুরী পরিসমাপ্তির তারিখ (দিন/মাস/বছর) *</label>
+                            <input type="date" id="separationDate" onchange="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>চাকুরির স্থায়িত্বকাল (বছর/মাস/দিন)</label>
+                            <input type="text" id="serviceLength" readonly placeholder="স্বয়ংক্রিয়ভাবে গণনা হবে">
+                        </div>
+                        <div class="form-group">
+                            <label>অর্জিত ছুটির পরিমান</label>
+                            <input type="number" id="leaveDays" placeholder="ছুটির দিন" oninput="calculateAll()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculations -->
+                <div class="section">
+                    <div class="section-title">হিসাব (Calculations)</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>মাসের নাম</label>
+                            <input type="text" id="monthName" placeholder="যেমন: জানুয়ারি ২০২৪" oninput="updateMonthLabel()">
+                        </div>
+                        <div class="form-group">
+                            <label>মাসের বেতন + ওভারটাইম</label>
+                            <input type="number" id="monthSalary" placeholder="মাসের বেতন" oninput="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>অন্যান্য পাওনাদি (যদি থাকে)</label>
+                            <input type="number" id="otherEarningsInput" placeholder="অন্যান্য পাওনা" oninput="calculateAll()">
+                        </div>
+                    </div>
+                    <div class="calculation-box">
+                        <div class="calculation-row">
+                            <span>অর্জিত ছুটি বাবদ পাওনা</span>
+                            <strong id="earnedLeave">০ টাকা</strong>
+                        </div>
+                        <div class="calculation-row">
+                            <span><span id="monthNameLabel">_______________</span> মাসের বেতন ও ওভারটাইম বাবদ</span>
+                            <strong id="currentMonthSalary">০ টাকা</strong>
+                        </div>
+                        <div class="calculation-row">
+                            <span>সার্ভিস বেনিফিট ( <span id="serviceBenefitYears"></span> )</span>
+                            <strong id="serviceBenefit">০ টাকা</strong>
+                        </div>
+                        <div class="calculation-row">
+                            <span>অন্যান্য পাওনাদি (যদি থাকে)</span>
+                            <strong id="otherEarnings">০ টাকা</strong>
+                        </div>
+                        <div class="calculation-row" style="border-top: 2px solid #333; margin-top: 10px; padding-top: 10px;">
+                            <span><strong>মোট</strong></span>
+                            <strong id="totalEarnings">০ টাকা</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deductions -->
+                <div class="section">
+                    <div class="section-title">কর্তন (Deductions)</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>নোটিশ মেয়াদের জন্য মজুরি সমপরিমাণ অর্থ কর্তন বাবদ</label>
+                            <input type="number" id="noticeDeduction" placeholder="০" oninput="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>ডাইনিং বিল</label>
+                            <input type="number" id="dining" placeholder="০" oninput="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>অগ্রিম বিল</label>
+                            <input type="number" id="advance" placeholder="০" oninput="calculateAll()">
+                        </div>
+                        <div class="form-group">
+                            <label>অন্যান্য অর্থ দখন</label>
+                            <input type="number" id="otherDeduction" placeholder="০" oninput="calculateAll()">
+                        </div>
+                    </div>
+                    <div class="calculation-box" style="margin-top: 15px;">
+                        <div class="calculation-row" style="border-top: 2px solid #dc3545; padding-top: 10px;">
+                            <span><strong>মোট কর্তন</strong></span>
+                            <strong id="totalDeductions" style="color: #dc3545;">০ টাকা</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Amount -->
+                <div class="final-amount">
+                    <h2>সর্বমোট প্রদেয়</h2>
+                    <div class="amount" id="finalAmount">০</div>
+                    <div class="words" id="amountInWords">শূন্য টাকা মাত্র</div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="section">
+                    <div class="section-title">অনুমোদন (Approval)</div>
+                    <div class="approval-section">
+                        <div class="approval-box">
+                            <div>প্রস্তুতকারী</div>
+                            <div class="signature-line">স্বাক্ষর</div>
+                        </div>
+                        <div class="approval-box">
+                            <div>মানব সম্পদ বিভাগ</div>
+                            <div class="signature-line">স্বাক্ষর</div>
+                        </div>
+                        <div class="approval-box">
+                            <div>হিসাব বিভাগ</div>
+                            <div class="signature-line">স্বাক্ষর</div>
+                        </div>
+                        <div class="approval-box">
+                            <div>অনুমোদনকারী</div>
+                            <div class="signature-line">স্বাক্ষর</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Declaration -->
+                <div class="section">
+                    <div class="declaration-box">
+                        আমি অদ্য ________________ তারিখ আমার সমস্ত পাওনাদি পুরিয়া পাইয়া নিচে স্বাক্ষর ও টিপসহি প্রদান করিলাম।
+                    </div>
+                    <div class="signature-box">
+                        <div class="signature-inner">
+                            <div>শ্রমিকের স্বাক্ষর ও টিপসহি</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="generatePDF()">📄 PDF ডাউনলোড</button>
+                    <button class="btn btn-primary" onclick="saveData()">💾 সংরক্ষণ করুন</button>
+                    <button class="btn btn-danger" onclick="resetForm()">🔄 রিসেট করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Mode -->
+        <div id="batchMode" class="batch-section">
+            <div class="form-container">
+                <div class="section">
+                    <div class="section-title">📊 ব্যাচ প্রসেসিং মোড</div>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <button class="btn btn-primary" onclick="downloadTemplate()">📥 Excel টেমপ্লেট ডাউনলোড</button>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleFileUpload(event)">
+                        <button class="btn btn-success" onclick="document.getElementById('excelFile').click()">📤 Excel আপলোড করুন</button>
+                    </div>
+
+                    <div id="batchTableContainer" style="display: none;">
+                        <h3 style="margin: 20px 0;">প্রসেস করা ডেটা</h3>
+                        <table class="batch-table" id="batchTable">
+                            <thead>
+                                <tr>
+                                    <th>নাম</th>
+                                    <th>কার্ড নং</th>
+                                    <th>পদবী</th>
+                                    <th>সর্বিস</th>
+                                    <th>মোট প্রাপ্য</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batchTableBody"></tbody>
+                        </table>
+
+                        <div style="text-align: center; margin: 30px 0;">
+                            <button class="btn btn-success" onclick="downloadAllPDFs()">📥 সব PDF ডাউনলোড করুন</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSettings()">&times;</span>
+            <h2 class="modal-title">⚙️ সেটিংস</h2>
+            
+            <div class="form-group">
+                <label>কোম্পানির নাম</label>
+                <input type="text" id="settingCompanyName" placeholder="কোম্পানির নাম লিখুন">
+            </div>
+            
+            <div class="form-group">
+                <label>কোম্পানির ঠিকানা</label>
+                <input type="text" id="settingCompanyAddress" placeholder="ঠিকানা লিখুন">
+            </div>
+            
+            <div class="form-group">
+                <label>লোগো URL</label>
+                <input type="text" id="settingLogoUrl" placeholder="লোগো URL লিখুন">
+            </div>
+            
+            <div class="form-group">
+                <label>পদবী সমূহ (কমা দিয়ে আলাদা করুন)</label>
+                <input type="text" id="settingDesignations" placeholder="অপারেটর, সুপারভাইজার, ম্যানেজার">
+            </div>
+            
+            <div class="form-group">
+                <label>সেকশন সমূহ (কমা দিয়ে আলাদা করুন)</label>
+                <input type="text" id="settingSections" placeholder="সেকশন এ, সেকশন বি, সেকশন সি">
+            </div>
+            
+            <div class="form-group">
+                <label>লাইন সমূহ (কমা দিয়ে আলাদা করুন)</label>
+                <input type="text" id="settingLines" placeholder="লাইন ১, লাইন ২, লাইন ৩">
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveSettings()">সংরক্ষণ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Printable Area -->
+    <div id="printableArea"></div>
+
+    <script>
+        // Global variables
+        let batchData = [];
+        
+        // Initialize app
+        window.onload = function() {
+            loadSettings();
+            loadSavedData();
+            calculateAll();
+        };
+
+        // Settings Management
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'block';
+            const settings = JSON.parse(localStorage.getItem('companySettings') || '{}');
+            document.getElementById('settingCompanyName').value = settings.companyName || '';
+            document.getElementById('settingCompanyAddress').value = settings.companyAddress || '';
+            document.getElementById('settingLogoUrl').value = settings.logoUrl || '';
+            document.getElementById('settingDesignations').value = settings.designations || '';
+            document.getElementById('settingSections').value = settings.sections || '';
+            document.getElementById('settingLines').value = settings.lines || '';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function saveSettings() {
+            const settings = {
+                companyName: document.getElementById('settingCompanyName').value,
+                companyAddress: document.getElementById('settingCompanyAddress').value,
+                logoUrl: document.getElementById('settingLogoUrl').value,
+                designations: document.getElementById('settingDesignations').value,
+                sections: document.getElementById('settingSections').value,
+                lines: document.getElementById('settingLines').value
+            };
+            
+            localStorage.setItem('companySettings', JSON.stringify(settings));
+            loadSettings();
+            closeSettings();
+            alert('সেটিংস সংরক্ষণ করা হয়েছে!');
+        }
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('companySettings') || '{}');
+            
+            // Update company info
+            document.getElementById('companyName').textContent = settings.companyName || 'কোম্পানির নাম';
+            document.getElementById('companyAddress').textContent = settings.companyAddress || 'কোম্পানির ঠিকানা';
+            
+            // Update logo
+            if (settings.logoUrl) {
+                document.getElementById('companyLogo').innerHTML = `<img src="${settings.logoUrl}" style="max-height: 80px; margin-bottom: 10px;">`;
+            }
+            
+            // Update dropdowns
+            updateDropdown('designation', settings.designations);
+            updateDropdown('section', settings.sections);
+            updateDropdown('line', settings.lines);
+        }
+
+        function updateDropdown(id, values) {
+            const select = document.getElementById(id);
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">নির্বাচন করুন</option>';
+            
+            if (values) {
+                values.split(',').forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.trim();
+                    option.textContent = item.trim();
+                    select.appendChild(option);
+                });
+            }
+            
+            select.value = currentValue;
+        }
+
+        // Separation Type Handler
+        function handleSeparationType(checkbox) {
+            if (checkbox.checked) {
+                // Uncheck all other checkboxes
+                document.querySelectorAll('input[name="separation"]').forEach(cb => {
+                    if (cb !== checkbox) cb.checked = false;
+                });
+            }
+        }
+
+        // Update Month Label
+        function updateMonthLabel() {
+            const monthName = document.getElementById('monthName').value.trim();
+            document.getElementById('monthNameLabel').textContent = monthName || '_______________';
+        }
+
+        // Calculate Basic Salary
+        function calculateBasicSalary() {
+            const grossSalary = parseFloat(document.getElementById('grossSalary').value) || 0;
+            const basicSalary = (grossSalary - 2450) / 1.5;
+            const roundedBasic = Math.round(basicSalary);
+            document.getElementById('basicSalary').value = isNaN(roundedBasic) ? '' : roundedBasic;
+            return isNaN(roundedBasic) ? 0 : roundedBasic;
+        }
+
+        // Calculate Service Length
+        function calculateServiceLength() {
+            const joiningDate = new Date(document.getElementById('joiningDate').value);
+            const separationDate = new Date(document.getElementById('separationDate').value);
+            
+            if (!joiningDate || !separationDate || separationDate < joiningDate) {
+                document.getElementById('serviceLength').value = '';
+                return null;
+            }
+            
+            let years = separationDate.getFullYear() - joiningDate.getFullYear();
+            let months = separationDate.getMonth() - joiningDate.getMonth();
+            let days = separationDate.getDate() - joiningDate.getDate();
+            
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(separationDate.getFullYear(), separationDate.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            document.getElementById('serviceLength').value = `${years} বছর ${months} মাস ${days} দিন`;
+            return { years, months, days };
+        }
+
+        // Calculate Service Benefit
+        function calculateServiceBenefit() {
+            const serviceLength = calculateServiceLength();
+            if (!serviceLength) {
+                document.getElementById('serviceBenefitYears').textContent = '';
+                return 0;
+            }
+            
+            const grossSalary = parseFloat(document.getElementById('grossSalary').value) || 0;
+            const oneDayGross = grossSalary / 30;
+            const totalYears = serviceLength.years;
+            
+            let benefitDays = 0;
+            let benefitText = '';
+            
+            if (totalYears < 3) {
+                benefitDays = 0;
+                benefitText = `${serviceLength.years} বছর ${serviceLength.months} মাস ${serviceLength.days} দিন - কোন সার্ভিস বেনিফিট নেই`;
+            } else if (totalYears >= 3 && totalYears < 4) {
+                benefitDays = totalYears * 7;
+                benefitText = `${serviceLength.years} বছর ${serviceLength.months} মাস ${serviceLength.days} দিন - প্রতি বছর ৭ দিন`;
+            } else if (totalYears >= 4 && totalYears < 10) {
+                benefitDays = totalYears * 15;
+                benefitText = `${serviceLength.years} বছর ${serviceLength.months} মাস ${serviceLength.days} দিন - প্রতি বছর ১৫ দিন`;
+            } else {
+                benefitDays = totalYears * 30;
+                benefitText = `${serviceLength.years} বছর ${serviceLength.months} মাস ${serviceLength.days} দিন - প্রতি বছর ৩০ দিন`;
+            }
+            
+            document.getElementById('serviceBenefitYears').textContent = benefitText;
+            
+            const benefit = Math.round(oneDayGross * benefitDays);
+            return isNaN(benefit) ? 0 : benefit;
+        }
+
+        // Calculate All
+        function calculateAll() {
+            // Basic Salary
+            calculateBasicSalary();
+            
+            // Service Length
+            calculateServiceLength();
+            
+            // Gross Salary
+            const grossSalary = parseFloat(document.getElementById('grossSalary').value) || 0;
+            const oneDayGross = grossSalary / 30;
+            
+            // Earned Leave
+            const leaveDays = parseFloat(document.getElementById('leaveDays').value) || 0;
+            const earnedLeave = Math.round(oneDayGross * leaveDays);
+            document.getElementById('earnedLeave').textContent = formatMoney(earnedLeave);
+            
+            // Current Month Salary
+            const monthSalary = parseFloat(document.getElementById('monthSalary').value) || 0;
+            document.getElementById('currentMonthSalary').textContent = formatMoney(monthSalary);
+            
+            // Service Benefit
+            const serviceBenefit = calculateServiceBenefit();
+            document.getElementById('serviceBenefit').textContent = formatMoney(serviceBenefit);
+            
+            // Other Earnings
+            const otherEarnings = parseFloat(document.getElementById('otherEarningsInput').value) || 0;
+            document.getElementById('otherEarnings').textContent = formatMoney(otherEarnings);
+            
+            // Total Earnings
+            const totalEarnings = earnedLeave + monthSalary + serviceBenefit + otherEarnings;
+            document.getElementById('totalEarnings').textContent = formatMoney(totalEarnings);
+            
+            // Deductions
+            const noticeDeduction = parseFloat(document.getElementById('noticeDeduction').value) || 0;
+            const dining = parseFloat(document.getElementById('dining').value) || 0;
+            const advance = parseFloat(document.getElementById('advance').value) || 0;
+            const otherDeduction = parseFloat(document.getElementById('otherDeduction').value) || 0;
+            
+            const totalDeductions = noticeDeduction + dining + advance + otherDeduction;
+            document.getElementById('totalDeductions').textContent = formatMoney(totalDeductions);
+            
+            // Final Amount
+            const finalAmount = totalEarnings - totalDeductions;
+            document.getElementById('finalAmount').textContent = formatMoney(finalAmount);
+            document.getElementById('amountInWords').textContent = numberToWordsBangla(finalAmount) + ' টাকা মাত্র';
+            
+            // Update month label
+            updateMonthLabel();
+        }
+
+        // Format Money - Hide NaN
+        function formatMoney(amount) {
+            if (isNaN(amount) || amount === null || amount === undefined) {
+                return '০ টাকা';
+            }
+            return Math.round(amount).toLocaleString('bn-BD') + ' টাকা';
+        }
+
+        // Number to Words in Bangla
+        function numberToWordsBangla(num) {
+            if (isNaN(num) || num === null || num === undefined) return 'শূন্য';
+            if (num === 0) return 'শূন্য';
+            
+            const ones = ['', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়'];
+            const tens = ['', '', 'বিশ', 'ত্রিশ', 'চল্লিশ', 'পঞ্চাশ', 'ষাট', 'সত্তর', 'আশি', 'নব্বই'];
+            const teens = ['দশ', 'এগারো', 'বারো', 'তেরো', 'চৌদ্দ', 'পনেরো', 'ষোলো', 'সতেরো', 'আঠারো', 'উনিশ'];
+            
+            num = Math.round(num);
+            
+            if (num < 10) return ones[num];
+            if (num >= 10 && num < 20) return teens[num - 10];
+            if (num >= 20 && num < 100) {
+                const ten = Math.floor(num / 10);
+                const one = num % 10;
+                return tens[ten] + (one ? ' ' + ones[one] : '');
+            }
+            if (num >= 100 && num < 1000) {
+                const hundred = Math.floor(num / 100);
+                const rest = num % 100;
+                return ones[hundred] + ' শত' + (rest ? ' ' + numberToWordsBangla(rest) : '');
+            }
+            if (num >= 1000 && num < 100000) {
+                const thousand = Math.floor(num / 1000);
+                const rest = num % 1000;
+                return numberToWordsBangla(thousand) + ' হাজার' + (rest ? ' ' + numberToWordsBangla(rest) : '');
+            }
+            if (num >= 100000) {
+                const lakh = Math.floor(num / 100000);
+                const rest = num % 100000;
+                return numberToWordsBangla(lakh) + ' লক্ষ' + (rest ? ' ' + numberToWordsBangla(rest) : '');
+            }
+            
+            return num.toString();
+        }
+
+        // Save Data
+        function saveData() {
+            const data = {
+                empName: document.getElementById('empName').value,
+                cardNo: document.getElementById('cardNo').value,
+                designation: document.getElementById('designation').value,
+                section: document.getElementById('section').value,
+                line: document.getElementById('line').value,
+                grossSalary: document.getElementById('grossSalary').value,
+                joiningDate: document.getElementById('joiningDate').value,
+                separationDate: document.getElementById('separationDate').value,
+                leaveDays: document.getElementById('leaveDays').value,
+                monthName: document.getElementById('monthName').value,
+                monthSalary: document.getElementById('monthSalary').value,
+                otherEarningsInput: document.getElementById('otherEarningsInput').value,
+                noticeDeduction: document.getElementById('noticeDeduction').value,
+                dining: document.getElementById('dining').value,
+                advance: document.getElementById('advance').value,
+                otherDeduction: document.getElementById('otherDeduction').value
+            };
+            
+            // Get selected separation type
+            const separationTypes = document.querySelectorAll('input[name="separation"]:checked');
+            if (separationTypes.length > 0) {
+                data.separationType = separationTypes[0].value;
+            }
+            
+            localStorage.setItem('formData', JSON.stringify(data));
+            alert('ডেটা সংরক্ষণ করা হয়েছে!');
+        }
+
+        // Load Saved Data
+        function loadSavedData() {
+            const data = JSON.parse(localStorage.getItem('formData') || '{}');
+            
+            if (Object.keys(data).length > 0) {
+                document.getElementById('empName').value = data.empName || '';
+                document.getElementById('cardNo').value = data.cardNo || '';
+                document.getElementById('designation').value = data.designation || '';
+                document.getElementById('section').value = data.section || '';
+                document.getElementById('line').value = data.line || '';
+                document.getElementById('grossSalary').value = data.grossSalary || '';
+                document.getElementById('joiningDate').value = data.joiningDate || '';
+                document.getElementById('separationDate').value = data.separationDate || '';
+                document.getElementById('leaveDays').value = data.leaveDays || '';
+                document.getElementById('monthName').value = data.monthName || '';
+                document.getElementById('monthSalary').value = data.monthSalary || '';
+                document.getElementById('otherEarningsInput').value = data.otherEarningsInput || '';
+                document.getElementById('noticeDeduction').value = data.noticeDeduction || '';
+                document.getElementById('dining').value = data.dining || '';
+                document.getElementById('advance').value = data.advance || '';
+                document.getElementById('otherDeduction').value = data.otherDeduction || '';
+                
+                if (data.separationType) {
+                    document.getElementById('sep' + data.separationType).checked = true;
+                }
+                
+                calculateAll();
+            }
+        }
+
+        // Reset Form
+        function resetForm() {
+            if (confirm('আপনি কি নিশ্চিত যে আপনি ফর্মটি রিসেট করতে চান?')) {
+                document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], select').forEach(elem => {
+                    elem.value = '';
+                });
+                document.querySelectorAll('input[type="checkbox"]').forEach(elem => {
+                    elem.checked = false;
+                });
+                calculateAll();
+            }
+        }
+
+        // Generate PDF
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            
+            // Create printable content
+            const printContent = createPrintableContent();
+            document.getElementById('printableArea').innerHTML = printContent;
+            document.getElementById('printableArea').style.display = 'block';
+            
+            // Wait for content to render
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const element = document.getElementById('printableArea');
+            
+            // Use html2canvas to capture the content with higher quality
+            const canvas = await html2canvas(element, {
+                scale: 3,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff',
+                windowWidth: 1200,
+                windowHeight: 1600
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            const imgWidth = 210; // A4 width in mm
+            const pageHeight = 297; // A4 height in mm
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            
+            // Fit content to one page
+            if (imgHeight <= pageHeight) {
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+            } else {
+                // Scale to fit one page
+                const ratio = pageHeight / imgHeight;
+                const newWidth = imgWidth * ratio;
+                const newHeight = pageHeight;
+                const xOffset = (imgWidth - newWidth) / 2;
+                pdf.addImage(imgData, 'PNG', xOffset, 0, newWidth, newHeight);
+            }
+            
+            const empName = document.getElementById('empName').value || 'Employee';
+            pdf.save(`Final_Settlement_${empName}.pdf`);
+            
+            // Hide printable area
+            document.getElementById('printableArea').style.display = 'none';
+        }
+
+        // Create Printable Content
+        function createPrintableContent() {
+            const settings = JSON.parse(localStorage.getItem('companySettings') || '{}');
+            const separationType = getSeparationTypeText();
+            const monthNameValue = document.getElementById('monthName').value.trim() || '_______________';
+            
+            // Get all values with NaN check
+            const getValue = (id) => {
+                const val = document.getElementById(id).value;
+                return (val && val !== 'NaN' && !isNaN(val)) ? val : '০';
+            };
+            
+            const getTextValue = (id) => {
+                const val = document.getElementById(id).value;
+                return val || '';
+            };
+            
+            const getDisplayValue = (id) => {
+                const val = document.getElementById(id).textContent;
+                return (val && val !== 'NaN টাকা' && !val.includes('NaN')) ? val : '০ টাকা';
+            };
+            
+            return `
+                <div class="pdf-content">
+                    <div class="pdf-header">
+                        ${settings.logoUrl ? `<img src="${settings.logoUrl}" style="max-height: 55px; margin-bottom: 8px;" crossorigin="anonymous">` : ''}
+                        <div class="company-name">${settings.companyName || 'কোম্পানির নাম'}</div>
+                        <div class="company-address">${settings.companyAddress || 'কোম্পানির ঠিকানা'}</div>
+                        <h1>Final Settlement Form</h1>
+                    </div>
+                    
+                    <table class="pdf-table">
+                        <tr>
+                            <td style="width: 50%; vertical-align: top;">
+                                <strong>শ্রমিকের তথ্য</strong><br><br>
+                                নাম (Name): <strong>${getTextValue('empName')}</strong><br>
+                                কার্ড নং (Card No): <strong>${getTextValue('cardNo')}</strong><br>
+                                পদবী (Designation): <strong>${getTextValue('designation')}</strong><br>
+                                সেকশন (Section): <strong>${getTextValue('section')}</strong><br>
+                                লাইন (Line): <strong>${getTextValue('line')}</strong>
+                            </td>
+                            <td style="width: 50%; vertical-align: top;">
+                                <strong>চাকুরী অবসানের কারণ</strong><br><br>
+                                ${separationType}
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <div class="pdf-section-title">বেতন ও চাকুরীর তথ্য</div>
+                    <table class="pdf-table">
+                        <tr>
+                            <td style="width: 60%;">সর্বশেষ মাসিক মোট মজুরি</td>
+                            <td style="width: 40%;"><strong>${getValue('grossSalary')} টাকা</strong></td>
+                        </tr>
+                        <tr>
+                            <td>সর্বশেষ মাসিক মূল মজুরি</td>
+                            <td><strong>${getValue('basicSalary')} টাকা</strong></td>
+                        </tr>
+                        <tr>
+                            <td>চাকুরিতে যোগদানের তারিখ</td>
+                            <td><strong>${getTextValue('joiningDate')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>চাকুরী পরিসমাপ্তির তারিখ</td>
+                            <td><strong>${getTextValue('separationDate')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>চাকুরির স্থায়িত্বকাল</td>
+                            <td><strong>${getTextValue('serviceLength')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>অর্জিত ছুটির পরিমান</td>
+                            <td><strong>${getValue('leaveDays')} দিন</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="pdf-section-title">হিসাব</div>
+                    <table class="pdf-table">
+                        <tr>
+                            <td style="width: 70%;">অর্জিত ছুটি বাবদ পাওনা</td>
+                            <td style="width: 30%; text-align: right;"><strong>${getDisplayValue('earnedLeave')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>${monthNameValue} মাসের বেতন ও ওভারটাইম বাবদ</td>
+                            <td style="text-align: right;"><strong>${getDisplayValue('currentMonthSalary')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>সার্ভিস বেনিফিট<br><span style="font-size: 11pt;">(${document.getElementById('serviceBenefitYears').textContent})</span></td>
+                            <td style="text-align: right;"><strong>${getDisplayValue('serviceBenefit')}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>অন্যান্য পাওনাদি (যদি থাকে)</td>
+                            <td style="text-align: right;"><strong>${getDisplayValue('otherEarnings')}</strong></td>
+                        </tr>
+                        <tr style="font-weight: bold; background: #f0f0f0;">
+                            <td><strong>মোট</strong></td>
+                            <td style="text-align: right;"><strong>${getDisplayValue('totalEarnings')}</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="pdf-section-title">কর্তন</div>
+                    <table class="pdf-table">
+                        <tr>
+                            <td style="width: 70%;">নোটিশ মেয়াদের জন্য মজুরি সমপরিমাণ অর্থ কর্তন বাবদ</td>
+                            <td style="width: 30%; text-align: right;"><strong>${getValue('noticeDeduction')} টাকা</strong></td>
+                        </tr>
+                        <tr>
+                            <td>ডাইনিং বিল</td>
+                            <td style="text-align: right;"><strong>${getValue('dining')} টাকা</strong></td>
+                        </tr>
+                        <tr>
+                            <td>অগ্রিম বিল</td>
+                            <td style="text-align: right;"><strong>${getValue('advance')} টাকা</strong></td>
+                        </tr>
+                        <tr>
+                            <td>অন্যান্য অর্থ দখন</td>
+                            <td style="text-align: right;"><strong>${getValue('otherDeduction')} টাকা</strong></td>
+                        </tr>
+                        <tr style="font-weight: bold; background: #f0f0f0;">
+                            <td><strong>মোট কর্তন</strong></td>
+                            <td style="text-align: right;"><strong>${getDisplayValue('totalDeductions')}</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <div class="pdf-final-amount">
+                        <h2>সর্বমোট প্রদেয়</h2>
+                        <div class="amount">${getDisplayValue('finalAmount')}</div>
+                        <div class="words">${document.getElementById('amountInWords').textContent}</div>
+                    </div>
+                    
+                    <table class="pdf-approval-table">
+                        <tr>
+                            <td>
+                                <div class="pdf-signature-line">প্রস্তুতকারী</div>
+                            </td>
+                            <td>
+                                <div class="pdf-signature-line">মানব সম্পদ বিভাগ</div>
+                            </td>
+                            <td>
+                                <div class="pdf-signature-line">হিসাব বিভাগ</div>
+                            </td>
+                            <td>
+                                <div class="pdf-signature-line">অনুমোদনকারী</div>
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <div class="pdf-declaration">
+                        আমি অদ্য ________________ তারিখ আমার সমস্ত পাওনাদি পুরিয়া পাইয়া নিচে স্বাক্ষর ও টিপসহি প্রদান করিলাম।
+                    </div>
+                    
+                    <div class="pdf-worker-signature">
+                        <div class="pdf-signature-box">
+                            শ্রমিকের স্বাক্ষর ও টিপসহি
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Get Separation Type Text
+        function getSeparationTypeText() {
+            const types = {
+                '1': '১. অব্যাহতি/ Resignation',
+                '2': '২. বরখাস্ত/ Dismissal',
+                '3': '৩. অপসারণ/ Removal',
+                '4': '৪. অবসান/ Termination',
+                '5': '৫. ছাঁটাই/ Retrenchment',
+                '6': '৬. ডিসচার্জ/ Discharge',
+                '7': '৭. মৃত্যু জনিত সুবিধা/ Death Benefit',
+                '8': '৮. অবসর/ Retirement',
+                '9': '৯. নোটিশ ব্যতিরেকে অবহারি/ Left without Notice'
+            };
+            
+            const checked = document.querySelector('input[name="separation"]:checked');
+            return checked ? `<strong>${types[checked.value]}</strong>` : '';
+        }
+
+        // Batch Mode Functions
+        function toggleBatchMode() {
+            const singleMode = document.getElementById('singleEntryMode');
+            const batchMode = document.getElementById('batchMode');
+            
+            if (batchMode.style.display === 'none' || !batchMode.style.display) {
+                singleMode.style.display = 'none';
+                batchMode.style.display = 'block';
+            } else {
+                singleMode.style.display = 'block';
+                batchMode.style.display = 'none';
+            }
+        }
+
+        // Download Excel Template
+        function downloadTemplate() {
+            const template = [
+                ['name', 'card_no', 'designation', 'section', 'line', 'gross_salary', 'joining_date', 'end_date', 'leave_days', 'month_name', 'month_salary', 'other_earnings', 'notice_deduction', 'dining', 'advance', 'other', 'type'],
+                ['মোঃ রহিম', '001', 'অপারেটর', 'সেকশন এ', 'লাইন ১', '15000', '2020-01-01', '2024-01-01', '10', 'জানুয়ারি ২০২৪', '5000', '0', '0', '0', '0', '0', '1']
+            ];
+            
+            const ws = XLSX.utils.aoa_to_sheet(template);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template');
+            XLSX.writeFile(wb, 'Final_Settlement_Template.xlsx');
+        }
+
+        // Handle File Upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                
+                processBatchData(jsonData);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Process Batch Data
+        function processBatchData(data) {
+            batchData = data.map(row => {
+                return processEmployeeData({
+                    name: row.name,
+                    cardNo: row.card_no,
+                    designation: row.designation,
+                    section: row.section,
+                    line: row.line,
+                    grossSalary: parseFloat(row.gross_salary) || 0,
+                    joiningDate: row.joining_date,
+                    endDate: row.end_date,
+                    leaveDays: parseFloat(row.leave_days || 0),
+                    monthName: row.month_name,
+                    monthSalary: parseFloat(row.month_salary || 0),
+                    otherEarningsInput: parseFloat(row.other_earnings || 0),
+                    noticeDeduction: parseFloat(row.notice_deduction || 0),
+                    dining: parseFloat(row.dining || 0),
+                    advance: parseFloat(row.advance || 0),
+                    other: parseFloat(row.other || 0),
+                    type: row.type
+                });
+            });
+            
+            displayBatchTable();
+        }
+
+        // Process Employee Data
+        function processEmployeeData(emp) {
+            const grossSalary = emp.grossSalary || 0;
+            const basicSalary = Math.round((grossSalary - 2450) / 1.5);
+            const oneDayGross = grossSalary / 30;
+            
+            // Calculate service length
+            const joiningDate = new Date(emp.joiningDate);
+            const endDate = new Date(emp.endDate);
+            let years = endDate.getFullYear() - joiningDate.getFullYear();
+            let months = endDate.getMonth() - joiningDate.getMonth();
+            let days = endDate.getDate() - joiningDate.getDate();
+            
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // Calculate service benefit
+            let benefitDays = 0;
+            if (years >= 3 && years < 4) {
+                benefitDays = years * 7;
+            } else if (years >= 4 && years < 10) {
+                benefitDays = years * 15;
+            } else if (years >= 10) {
+                benefitDays = years * 30;
+            }
+            
+            const earnedLeave = Math.round(oneDayGross * (emp.leaveDays || 0));
+            const serviceBenefit = Math.round(oneDayGross * benefitDays);
+            const otherEarnings = emp.otherEarningsInput || 0;
+            const totalEarnings = earnedLeave + emp.monthSalary + serviceBenefit + otherEarnings;
+            const totalDeductions = emp.noticeDeduction + emp.dining + emp.advance + emp.other;
+            const finalAmount = totalEarnings - totalDeductions;
+            
+            return {
+                ...emp,
+                basicSalary: isNaN(basicSalary) ? 0 : basicSalary,
+                serviceLength: `${years} বছর ${months} মাস ${days} দিন`,
+                earnedLeave: isNaN(earnedLeave) ? 0 : earnedLeave,
+                serviceBenefit: isNaN(serviceBenefit) ? 0 : serviceBenefit,
+                totalEarnings: isNaN(totalEarnings) ? 0 : totalEarnings,
+                totalDeductions: isNaN(totalDeductions) ? 0 : totalDeductions,
+                finalAmount: isNaN(finalAmount) ? 0 : finalAmount
+            };
+        }
+
+        // Display Batch Table
+        function displayBatchTable() {
+            const tbody = document.getElementById('batchTableBody');
+            tbody.innerHTML = '';
+            
+            batchData.forEach((emp, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${emp.name}</td>
+                    <td>${emp.cardNo}</td>
+                    <td>${emp.designation}</td>
+                    <td>${emp.serviceLength}</td>
+                    <td>${emp.finalAmount.toLocaleString('bn-BD')} টাকা</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="downloadIndividualPDF(${index})" style="padding: 5px 10px; font-size: 12px;">PDF</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            document.getElementById('batchTableContainer').style.display = 'block';
+        }
+
+        // Download Individual PDF
+        async function downloadIndividualPDF(index) {
+            const emp = batchData[index];
+            
+            // Fill form with employee data
+            document.getElementById('empName').value = emp.name;
+            document.getElementById('cardNo').value = emp.cardNo;
+            document.getElementById('designation').value = emp.designation;
+            document.getElementById('section').value = emp.section;
+            document.getElementById('line').value = emp.line;
+            document.getElementById('grossSalary').value = emp.grossSalary;
+            document.getElementById('joiningDate').value = emp.joiningDate;
+            document.getElementById('separationDate').value = emp.endDate;
+            document.getElementById('leaveDays').value = emp.leaveDays;
+            document.getElementById('monthName').value = emp.monthName;
+            document.getElementById('monthSalary').value = emp.monthSalary;
+            document.getElementById('otherEarningsInput').value = emp.otherEarningsInput;
+            document.getElementById('noticeDeduction').value = emp.noticeDeduction;
+            document.getElementById('dining').value = emp.dining;
+            document.getElementById('advance').value = emp.advance;
+            document.getElementById('otherDeduction').value = emp.other;
+            
+            if (emp.type) {
+                document.getElementById('sep' + emp.type).checked = true;
+            }
+            
+            calculateAll();
+            
+            // Wait for calculations
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            // Generate PDF
+            await generatePDF();
+        }
+
+        // Download All PDFs
+        async function downloadAllPDFs() {
+            if (batchData.length === 0) {
+                alert('কোন ডেটা নেই!');
+                return;
+            }
+            
+            if (!confirm(`${batchData.length} টি PDF ডাউনলোড করবেন?`)) {
+                return;
+            }
+            
+            for (let i = 0; i < batchData.length; i++) {
+                await downloadIndividualPDF(i);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            
+            alert('সব PDF ডাউনলোড সম্পন্ন হয়েছে!');
+        }
+    </script>
+</body>
+</html>
